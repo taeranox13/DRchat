@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DR chat</title>
+<style>
+:root{color-scheme:dark;--bg:#070D18;--side:#0D1727;--side2:#0a1220;--line:#1a2a44;--cy:#35C8FF;--pu:#8275FF;--gr:#17D6A0;--rd:#FF5878;--tx:#e6eefc;--mt:#7f93b5;--glow:0 0 14px rgba(53,200,255,.35);
+font-family:Pretendard,"Noto Sans KR",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-size:14px}
+button,input,textarea{font:inherit;color:inherit}
+textarea{background:var(--side2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;resize:vertical}
+textarea:focus{border-color:var(--cy);box-shadow:var(--glow);outline:0}
+.ann{display:flex;gap:10px;padding:10px 16px;background:linear-gradient(90deg,rgba(130,117,255,.22),rgba(53,200,255,.08));border-bottom:1px solid var(--pu);flex:none;max-height:25%;overflow-y:auto}
+.ann .at{white-space:pre-wrap;word-break:break-word;min-width:0}
+.bdg{margin-left:auto;background:var(--rd);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;font-weight:700}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+input{background:var(--side2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+input:focus{border-color:var(--cy);box-shadow:var(--glow);outline:0}
+.btn{background:var(--cy);color:#04111c;font-weight:700;padding:10px 16px;border-radius:8px;transition:.15s}
+.btn:hover{box-shadow:var(--glow);filter:brightness(1.1)}
+.btn.pu{background:var(--pu);color:#fff}.btn.gr{background:var(--gr)}.btn.rd{background:var(--rd);color:#fff}.btn.gh{background:var(--line);color:var(--tx)}
+.btn.sm{padding:5px 10px;font-size:12px}
+#app{display:grid;grid-template-columns:72px 240px 1fr 220px;height:100vh;height:100dvh}
+#servers{background:var(--side2);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;overflow-y:auto}
+.sv{width:48px;height:48px;border-radius:50%;background:var(--side);display:grid;place-items:center;font-weight:700;transition:.2s;position:relative;flex:none;border:1px solid var(--line)}
+.sv:hover,.sv.on{border-radius:16px;background:var(--cy);color:#04111c;box-shadow:var(--glow)}
+.sv.add{color:var(--gr)}.sv.add:hover{background:var(--gr)}
+#side{background:var(--side);display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line)}
+.hd{height:48px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-weight:700;border-bottom:1px solid var(--line);flex:none}
+.list{flex:1;overflow-y:auto;padding:8px}
+.sec{color:var(--mt);font-size:12px;padding:10px 8px 4px;display:flex;justify-content:space-between;align-items:center}
+.it{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:6px;color:var(--mt);text-align:left}
+.it:hover{background:rgba(53,200,255,.08);color:var(--tx)}
+.it.on{background:rgba(53,200,255,.16);color:var(--cy)}
+.me{display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--side2);flex:none}
+.me .mr{display:flex;align-items:center;gap:8px}.me .nm{flex:1;min-width:0}.me .nm b{word-break:break-all}.me .nm small{display:inline}.me .nm .st{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gear{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--mt);font-size:18px;flex:none;transition:.15s}.gear:hover{background:rgba(53,200,255,.14);color:var(--cy)}
+.me .lo{width:100%}
+small{color:var(--mt)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#04111c;flex:none}
+.av.s{width:28px;height:28px;font-size:12px}
+#main{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+#msgs{flex:1;overflow-y:auto;padding:12px 16px}
+.m{display:flex;gap:12px;padding:6px 8px;border-radius:8px;position:relative}
+.m:hover{background:rgba(255,255,255,.03)}
+.m .bd{min-width:0;flex:1}.m .tm{color:var(--mt);font-size:11px;margin-left:6px}
+.m .tx{white-space:pre-wrap;word-break:break-word;margin-top:2px}
+
+.bot{background:var(--pu);color:#fff;font-size:10px;padding:1px 5px;border-radius:4px;margin-left:4px}
+#cf{padding:0 16px 16px}
+#cf form{display:flex;gap:8px}
+#members{background:var(--side);border-left:1px solid var(--line);overflow-y:auto}
+.empty{color:var(--mt);text-align:center;margin:40px 16px}
+.m.pinned{background:rgba(53,200,255,.07);border-left:3px solid var(--cy)}
+.pl{color:var(--cy);font-size:11px;margin-left:6px}
+.pdiv{height:1px;background:var(--line);margin:8px 0 10px}
+.btn:disabled{opacity:.35;cursor:default;box-shadow:none}
+.pad{padding:20px;overflow-y:auto}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--side)}
+.row .grow{flex:1;min-width:0}
+#auth{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#12284a,var(--bg) 60%);padding:16px;z-index:5}
+.card{background:var(--side);border:1px solid var(--line);border-radius:16px;padding:28px;width:100%;max-width:360px;box-shadow:0 0 40px rgba(53,200,255,.12)}
+.logo{font-size:36px;font-weight:800;font-style:italic;color:var(--cy);text-shadow:0 0 18px rgba(53,200,255,.6);margin:0 0 4px}
+.card .f{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.err{color:var(--rd);min-height:18px;font-size:12px}
+#ov{position:fixed;inset:0;background:rgba(2,6,14,.7);display:grid;place-items:center;z-index:9;padding:16px}
+#ov .card{animation:pop .15s}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+#ctx{position:fixed;background:var(--side);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:160px;z-index:10;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#ctx button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:6px}
+#ctx button:hover{background:rgba(53,200,255,.12)}#ctx .d{color:var(--rd)}
+.hide{display:none!important}
+@media(max-width:900px){#app{grid-template-columns:64px 190px 1fr}#members{display:none}}
+@media(max-width:600px){#app{grid-template-columns:60px 1fr}#side{display:none}#app.show #side{display:flex;position:fixed;left:60px;top:0;bottom:0;width:220px;z-index:4}.mb{display:inline-block!important}}
+.mb{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#cf form{align-items:flex-end}
+#mf textarea{flex:1;min-height:42px;max-height:160px;resize:none}
+.chip{display:inline-flex;gap:8px;align-items:center;background:var(--side);border:1px solid var(--cy);border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.chip button{color:var(--rd)}
+.aimg{max-width:min(360px,100%);max-height:300px;border-radius:10px;margin-top:6px;display:block;border:1px solid var(--line)}
+.file{display:inline-flex;gap:8px;align-items:center;margin-top:6px;padding:8px 12px;background:var(--side);border:1px solid var(--line);border-radius:8px;color:var(--cy);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.file:hover{border-color:var(--cy)}
+.tx pre{background:var(--side2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:6px 0;white-space:pre;font-size:13px}
+.tx code{font-family:ui-monospace,Consolas,monospace}.tx .ic{background:var(--side2);padding:1px 5px;border-radius:4px}
+/* 레이아웃 고정: 화면 전체는 스크롤되지 않고, 채팅 목록 / 서버 목록 / 채널 목록 / 멤버 목록만 각자 스크롤 */
+html,body{overflow:hidden}
+#app{grid-template-rows:minmax(0,1fr);overflow:hidden}
+#servers,#side,#main,#members,#side .list,#members .list,#msgs,.pad{min-height:0}
+.pad{flex:1}
+/* 아이콘 / 홈 버튼 구별 */
+.ic{vertical-align:middle;flex:none}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.sq{width:34px;height:34px;padding:0}
+.btn.gh.sq.dg:hover{background:var(--rd);color:#fff}
+.btn.gh.sq.on{color:var(--cy)}
+.btn.lo{width:100%}
+.sv.home{border-radius:16px;color:var(--cy);border-color:var(--pu);background:linear-gradient(135deg,rgba(130,117,255,.35),rgba(53,200,255,.14))}
+.sv.home:hover,.sv.home.on{border-radius:16px;color:#fff;background:var(--pu);box-shadow:0 0 14px rgba(130,117,255,.55)}
+.sv .hb{position:absolute;right:-5px;bottom:-5px;margin:0}
+.sv-div{width:32px;height:2px;background:var(--line);border-radius:2px;flex:none}
+.ann .aic{color:var(--pu);flex:none}
+.pl{display:inline-flex;align-items:center;gap:3px}
+.crown{color:var(--pu);display:inline-flex;vertical-align:middle}
+.file{cursor:pointer}
+#ov h2{display:flex;align-items:center;gap:8px}
+#ctx button{display:flex;align-items:center;gap:8px}
+/* 서버 순서 드래그 */
+#servers .sv{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sv.drag{transition:none;position:relative;z-index:6;cursor:grabbing;border-radius:16px;background:var(--cy);color:#04111c;box-shadow:0 0 20px rgba(53,200,255,.7)}
+body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+/* 프로필 카드 */
+.pa{display:flex;flex:none;cursor:pointer}
+.pn{cursor:pointer}.pn:hover b,b.pn:hover{text-decoration:underline}
+.pcard{padding:0;overflow:hidden;max-width:340px}
+.pbanner{height:72px}
+.pav{margin:-38px auto 0;width:76px;height:76px;border-radius:50%;border:4px solid var(--side);background:var(--side);display:grid;place-items:center}
+.pav .av{width:68px;height:68px;font-size:28px}
+.pbody{padding:8px 20px 20px;text-align:center}
+.pbody h2{margin:6px 0 0}
+.psec{text-align:left;color:var(--mt);font-size:12px;margin-top:16px}
+.pst{background:var(--side2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;margin:6px 0 16px;word-break:break-word}
+.prow{display:flex;gap:8px;justify-content:center}
+/* ===== 카카오톡 스타일 말풍선 ===== */
+.m{gap:10px;padding:2px 10px}
+.m.first{margin-top:12px}.m.cont{margin-top:0}
+.m.mine{justify-content:flex-end}
+.m .col{display:flex;flex-direction:column;min-width:0;max-width:min(600px,78%)}
+.m.mine .col{align-items:flex-end}
+.m .mh{display:flex;align-items:center;gap:8px;margin:0 0 3px 2px;font-size:12px}
+.m.mine .mh{justify-content:flex-end}
+.m .line{display:flex;align-items:flex-end;gap:6px;max-width:100%}
+.m .bubs{display:flex;flex-direction:column;gap:4px;min-width:0}
+.m.mine .bubs{align-items:flex-end}
+.m .bub{margin:0;padding:8px 12px;border-radius:4px 14px 14px 14px;background:var(--side);border:1px solid var(--line);line-height:1.5}
+.m.mine .bub{border-radius:14px 4px 14px 14px;background:rgba(53,200,255,.16);border-color:rgba(53,200,255,.38)}
+.m.cont .bub{border-radius:14px}
+.m .meta{font-size:10px;color:var(--mt);white-space:nowrap;flex:none}
+.gut{width:36px;flex:none}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+/* ===== 사진 확대 ===== */
+.aimg{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(2,6,14,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:pop .15s;padding:24px}
+#lb img{max-width:92vw;max-height:88vh;object-fit:contain;border-radius:8px;box-shadow:0 10px 60px rgba(0,0,0,.6)}
+.lbbar{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:16px;display:flex;align-items:center;gap:6px;background:rgba(13,23,39,.85);border:1px solid var(--line);border-radius:12px;padding:6px}
+.lbn{max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mt);padding:0 8px;font-size:12px}
+.lbb{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--tx)}
+.lbb:hover{background:rgba(53,200,255,.14);color:var(--cy)}
+/* ===== 프로필 설정: 색상판 ===== */
+.pedit{max-width:400px;max-height:92vh;overflow-y:auto}
+.pe-top{display:flex;align-items:center;gap:14px}
+.pe-av .av{width:72px;height:72px;font-size:30px}
+.pe-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cp{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.cp-sv{position:relative;height:150px;border-radius:10px;cursor:crosshair;touch-action:none;border:1px solid var(--line);background-image:linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,rgba(255,255,255,0))}
+.cp-th{position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none}
+.cp-hue{-webkit-appearance:none;appearance:none;height:12px;border-radius:6px;border:0;padding:0;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.cp-hue:focus{box-shadow:none}
+.cp-hue::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);cursor:pointer}
+.cp-hue::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #fff;cursor:pointer}
+.cp-rgb{display:grid;grid-template-columns:repeat(3,1fr) 1.7fr;gap:8px}
+.cp-rgb label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--mt)}
+.cp-rgb input{padding:7px 6px;text-align:center}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pe-act{display:flex;gap:8px;justify-content:flex-end}
+</style>
+</head>
+<body>
+<div id="auth"><div class="card">
+<h1 class="logo">DR chat</h1><small>로그인하고 친구와 대화를 시작하세요</small>
+<div class="f"><input id="au" placeholder="아이디" autocomplete="username"><input id="ap" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="current-password">
+<div class="err" id="ae"></div>
+<button class="btn" id="bl">로그인</button>
+<div style="display:flex;gap:8px"><button class="btn gr" id="bs" style="flex:1">회원가입</button><button class="btn pu" id="bg" style="flex:1">게스트 입장</button></div></div>
+</div></div>
+<div id="app" class="hide">
+<nav id="servers" aria-label="서버"></nav>
+<aside id="side"></aside>
+<main id="main"></main>
+<aside id="members"></aside>
+</div>
+<div id="ov" class="hide"></div>
+<div id="ctx" class="hide"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== DR chat 온라인 버전 (Supabase) ===== */
+const SB_URL='https://effurfevwhqsfikrywvw.supabase.co';
+const SB_KEY='sb_publishable_FKGlXsVMQqoW-cIr1fM_9w_qDI7ZZf0'; /* publishable 키: 공개돼도 안전(RLS가 보호). secret/service_role 키는 절대 넣지 마세요 */
+/* 테스트용: true면 탭마다 따로 로그인(한 브라우저에서 계정 2개 테스트 가능, 탭을 닫으면 로그아웃). 실제 배포 때는 false 권장 */
+const PER_TAB=true;
+const sb=supabase.createClient(SB_URL,SB_KEY,PER_TAB?{auth:{storage:window.sessionStorage}}:{});
+const blank=()=>({users:{},servers:{},friends:[],msgs:{},ann:{},dms:{},unr:{},session:null});
+let db=blank(),V={sid:null,cid:null,dm:null},rt=null;
+/* ===== 유틸 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const me=()=>db.users[db.session];
+const av=(u,c='')=>`<div class="av ${c}" style="background:${esc(u.color)}">${u.avatar?`<img src="${esc(u.avatar)}" alt="" draggable="false">`:esc((u.nick||u.name||'?')[0])}</div>`;
+const fmt=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+const key=()=>V.dm?(db.dms[V.dm]?'d:'+db.dms[V.dm]:null):V.sid?`s:${V.sid}:${V.cid}`:null;
+const ordKey=()=>'drchat_srv_order_'+db.session;
+const getOrd=()=>{try{return JSON.parse(localStorage.getItem(ordKey())||'[]')}catch(e){return[]}};
+const mySrv=()=>{const o=getOrd(),k=id=>{const i=o.indexOf(id);return i<0?1e9:i};return Object.values(db.servers).sort((a,b)=>k(a.id)-k(b.id))}; /* 저장된 순서대로, 새 서버는 맨 아래 */
+const friendsOf=()=>db.friends.filter(f=>f.state==='ok').map(f=>db.users[f.from===db.session?f.to:f.from]).filter(Boolean);
+const unread=fid=>db.unr[fid]?`<span class="bdg">${db.unr[fid]}</span>`:'';
+const target=()=>V.dm?{dm_id:db.dms[V.dm]}:{channel_id:V.cid};
+const fail=r=>{if(r&&r.error){alert(r.error.message);return true}return false};
+function h53(s,seed=0){let a=0xdeadbeef^seed,b=0x41c6ce57^seed;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
+function randColor(){const h=Math.random()*360,s=.7,l=.62,a=s*Math.min(l,1-l),k=n=>(n+h/30)%12,f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
+async function setupNew(u){await sb.from('profiles').update({color:randColor()}).eq('id',u.id);await sb.rpc('create_server',{p_name:'DR 서버'})}
+const mail=n=>{n=n.toLowerCase();return 'u'+h53(n)+h53(n,7)+h53(n,13)+'@drchat.app'}; /* 아이디 → 내부용 이메일(한글 아이디 지원) */
+/* ===== 데이터 로드 (Supabase → 화면용 db) ===== */
+async function loadUsers(ids,force){
+  const need=ids.filter(i=>i&&(force||!db.users[i]));if(!need.length)return;
+  const r=await sb.from('profiles').select('*').in('id',need);
+  (r.data||[]).forEach(p=>db.users[p.id]={id:p.id,name:p.username,tag:p.tag,nick:p.nick,status:p.status,color:p.color,avatar:p.avatar_url,guest:p.is_guest});
+}
+async function loadAll(){
+  const id=db.session;
+  const [sv,fr,dm,fs,dr]=await Promise.all([
+    sb.from('servers').select('id,name,owner_id,invite_code,server_members(user_id),channels(id,name,position,announcement,announcement_by)').order('created_at'),
+    sb.from('friendships').select('*'),sb.from('dm_threads').select('*'),sb.from('friend_settings').select('*'),sb.from('dm_reads').select('*')]);
+  [sv,fr,dm,fs,dr].forEach(r=>{if(r.error)console.error(r.error)});
+  db.servers={};db.ann={};db.dms={};db.unr={};
+  (sv.data||[]).forEach(s=>{
+    const chs=[...(s.channels||[])].sort((a,b)=>a.position-b.position);
+    db.servers[s.id]={id:s.id,name:s.name,owner:s.owner_id,code:s.invite_code,members:(s.server_members||[]).map(m=>m.user_id),channels:chs.map(c=>({id:c.id,name:c.name,position:c.position}))};
+    chs.forEach(c=>{if(c.announcement)db.ann[`s:${s.id}:${c.id}`]={text:c.announcement,uid:c.announcement_by}});
+  });
+  db.friends=(fr.data||[]).map(f=>({id:f.id,from:f.requester_id,to:f.addressee_id,state:f.status==='accepted'?'ok':'pending'}));
+  const need=new Set([id]);
+  (dm.data||[]).forEach(d=>{const f=d.user_a===id?d.user_b:d.user_a;db.dms[f]=d.id;need.add(f);if(d.announcement)db.ann['d:'+d.id]={text:d.announcement,uid:d.announcement_by}});
+  db.friends.forEach(f=>{need.add(f.from);need.add(f.to)});
+  mySrv().forEach(s=>s.members.forEach(m=>need.add(m)));
+  await loadUsers([...need],true);
+  const u=me();if(!u)return;
+  u.muted={};(fs.data||[]).forEach(x=>{if(!x.notify)u.muted[x.friend_id]=true});
+  const rd={};(dr.data||[]).forEach(x=>rd[x.dm_id]=x.last_read_at);
+  await Promise.all(Object.entries(db.dms).map(async([f,d])=>{
+    if(u.muted[f]||V.dm===f)return;
+    const r=await sb.from('messages').select('id',{count:'exact',head:true}).eq('dm_id',d).neq('author_id',id).gt('created_at',rd[d]||'1970-01-01');
+    if(r.count)db.unr[f]=r.count;
+  }));
+}
+async function loadMsgs(){
+  const k=key();if(!k)return;
+  let q=sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200);
+  q=V.dm?q.eq('dm_id',db.dms[V.dm]):q.eq('channel_id',V.cid);
+  const r=await q;if(r.error){console.error(r.error);return}
+  const rows=r.data.reverse();
+  await loadUsers([...new Set(rows.map(m=>m.author_id))]);
+  db.msgs[k]=rows.map(m=>{const x={id:m.id,uid:m.author_id,text:m.content,t:Date.parse(m.created_at),edited:!!m.edited_at};if(m.pin_order!=null)x.pin=m.pin_order;if(m.attach_path)x.att={path:m.attach_path,name:m.attach_name||'file',type:m.attach_type||'',size:m.attach_size||0};return x});
+  await signImages(db.msgs[k]);
+  if(V.dm)sb.from('dm_reads').upsert({user_id:db.session,dm_id:db.dms[V.dm],last_read_at:new Date().toISOString()}).then(()=>{});
+}
+function validView(){
+  if(V.dm&&!db.friends.some(f=>f.state==='ok'&&(f.from===V.dm||f.to===V.dm)))V={sid:null,cid:null,dm:null};
+  if(V.sid){const s=db.servers[V.sid];if(!s)V={sid:null,cid:null,dm:null};else if(!s.channels.some(c=>c.id===V.cid))V.cid=s.channels[0]?.id||null}
+}
+let busy=false,again=false;
+async function refresh(){
+  if(!db.session)return;if(dg){setTimeout(refresh,500);return}if(busy){again=true;return}busy=true;
+  try{
+    const box=$('#msgs'),atB=!box||box.scrollHeight-box.scrollTop-box.clientHeight<80,top=box?box.scrollTop:0,inp=$('#mi'),val=inp?inp.value:'',foc=inp&&document.activeElement===inp;
+    await loadAll();validView();await loadMsgs();render();
+    const b2=$('#msgs');if(b2&&!atB)b2.scrollTop=top;
+    const i2=$('#mi');if(i2){i2.value=val;if(foc)i2.focus()}
+  }catch(e){console.error(e)}finally{busy=false;if(again){again=false;refresh()}}
+}
+async function go(v){V=v;await loadMsgs();render()}
+let tmr;const schedule=()=>{clearTimeout(tmr);tmr=setTimeout(refresh,200)};
+function subscribe(){
+  if(rt)sb.removeChannel(rt);rt=sb.channel('drchat');
+  ['messages','channels','friendships','server_members','dm_threads'].forEach(t=>rt.on('postgres_changes',{event:'*',schema:'public',table:t},schedule));
+  rt.subscribe();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+/* ===== 인증 ===== */
+const aerr=t=>$('#ae').textContent=t;
+function amsg(e){const m=e.message||'';if(/Invalid login/i.test(m))return'아이디 또는 비밀번호가 맞지 않습니다.';if(/already|Database error/i.test(m))return'이미 사용 중인 아이디입니다.';if(/password/i.test(m))return'비밀번호는 6자 이상이어야 합니다.';return m}
+async function enter(user){
+  db=blank();db.session=user.id;
+  await loadAll();
+  if(!me()){await sb.auth.signOut();db=blank();return aerr('프로필을 불러오지 못했습니다. 다시 시도하세요.')}
+  const s=mySrv()[0];V={sid:s?.id||null,cid:s?.channels[0]?.id||null,dm:null};
+  await loadMsgs();
+  $('#auth').classList.add('hide');$('#app').classList.remove('hide');render();subscribe();
+}
+$('#bl').onclick=async()=>{const n=$('#au').value.trim(),p=$('#ap').value;if(!n||!p)return aerr('아이디와 비밀번호를 입력하세요.');
+  const {data,error}=await sb.auth.signInWithPassword({email:mail(n),password:p});if(error)return aerr(amsg(error));await enter(data.user)};
+$('#bs').onclick=async()=>{const n=$('#au').value.trim(),p=$('#ap').value;
+  if(n.length<2||n.length>20||n.includes('#'))return aerr('아이디는 2~20자, # 없이 입력하세요.');
+  if(p.length<6)return aerr('비밀번호는 6자 이상이어야 합니다.');
+  const {data,error}=await sb.auth.signUp({email:mail(n),password:p,options:{data:{username:n}}});if(error)return aerr(amsg(error));
+  if(!data.session)return aerr('이메일 확인이 켜져 있습니다. Supabase에서 Confirm email을 꺼 주세요.');
+  await setupNew(data.user);await enter(data.user)};
+$('#bg').onclick=async()=>{const {data,error}=await sb.auth.signInAnonymously();if(error)return aerr(error.message);
+  await setupNew(data.user);await enter(data.user)};
+async function logout(){await sb.auth.signOut();if(rt)sb.removeChannel(rt);rt=null;db=blank();V={sid:null,cid:null,dm:null};
+  $('#app').classList.add('hide');$('#auth').classList.remove('hide');aerr('')}
+/* ===== 아이콘 (인라인 SVG, currentColor 사용: 글자색을 따라감) ===== */
+const IC={
+ chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14a6 6 0 0 1 3.5 6"/>',
+ userplus:'<circle cx="10" cy="8" r="3.5"/><path d="M3 20a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
+ bellOff:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/><path d="M3 3l18 18"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ gear:'<path d="M10.55 4.54 L10.78 2.07 L13.22 2.07 L13.45 4.54 A7.6 7.6 0 0 1 16.25 5.70 L18.16 4.12 L19.88 5.84 L18.30 7.75 A7.6 7.6 0 0 1 19.46 10.55 L21.93 10.78 L21.93 13.22 L19.46 13.45 A7.6 7.6 0 0 1 18.30 16.25 L19.88 18.16 L18.16 19.88 L16.25 18.30 A7.6 7.6 0 0 1 13.45 19.46 L13.22 21.93 L10.78 21.93 L10.55 19.46 A7.6 7.6 0 0 1 7.75 18.30 L5.84 19.88 L4.12 18.16 L5.70 16.25 A7.6 7.6 0 0 1 4.54 13.45 L2.07 13.22 L2.07 10.78 L4.54 10.55 A7.6 7.6 0 0 1 5.70 7.75 L4.12 5.84 L5.84 4.12 L7.75 5.70 A7.6 7.6 0 0 1 10.55 4.54Z"/><circle cx="12" cy="12" r="3"/>',
+ clip:'<path d="M20 11.5l-8 8a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/>',
+ mega:'<path d="M3 10v4h4l8 5V5L7 10z"/><path d="M18.5 9a4 4 0 0 1 0 6"/>',
+ pin:'<path d="M12 17v5"/><path d="M8 3h8l-1 6 3 3v2H6v-2l3-3z"/>',
+ file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>',
+ download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+ up:'<path d="M6 14l6-6 6 6"/>',
+ down:'<path d="M6 10l6 6 6-6"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ send:'<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ crown:'<path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/>',
+ logout:'<path d="M10 4H5v16h5"/><path d="M15 8l4 4-4 4M19 12H9"/>'
+};
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+/* ===== 첨부파일 / 코드 블록 ===== */
+const MAXF=10*1024*1024,urls={},isImg=t=>/^image\/(png|jpeg|webp|gif)$/.test(t||'');
+let pend=null,sending=false;
+const hsz=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+function rich(s){return esc(s).replace(/```(?:[\w+-]*\n)?([\s\S]*?)```/g,(m,c)=>`<pre><code>${c.replace(/\n$/,'')}</code></pre>`).replace(/`([^`\n]+)`/g,'<code class="ic">$1</code>')}
+async function signImages(list){
+  const now=Date.now(),need=list.filter(x=>x.att&&isImg(x.att.type)&&!(urls[x.att.path]&&urls[x.att.path].exp>now)).map(x=>x.att.path);
+  if(!need.length)return;
+  const r=await sb.storage.from('attachments').createSignedUrls(need,3600);
+  (r.data||[]).forEach(o=>{if(o.signedUrl)urls[o.path]={url:o.signedUrl,exp:now+3000e3}});
+}
+function attHtml(x){
+  if(!x.att)return'';const a=x.att;
+  if(isImg(a.type)){const u=urls[a.path];return u?`<img class="aimg" data-a="zoom" data-path="${esc(a.path)}" data-name="${esc(a.name)}" src="${esc(u.url)}" alt="${esc(a.name)}" loading="lazy" role="button" tabindex="0">`:`<div class="file">${ic('image',16)} ${esc(a.name)}</div>`}
+  return `<button class="file" data-a="dl" data-path="${esc(a.path)}" data-name="${esc(a.name)}">${ic('file',16)} ${esc(a.name)} <small>${hsz(a.size)}</small> ${ic('download',14)}</button>`;
+}
+async function dlFile(path,name){const r=await sb.storage.from('attachments').createSignedUrl(path,60,{download:name});if(fail(r))return;location.href=r.data.signedUrl}
+async function shrink(f){ /* 4MB 넘는 큰 사진만 '같은 형식'으로 크기를 줄임. 그 이하는 원본 그대로 올려 색이 변하지 않음 */
+  if(f.size<=4*1024*1024)return null;
+  try{const bm=await createImageBitmap(f),k=Math.min(1,2560/Math.max(bm.width,bm.height));
+    const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    const b=await new Promise(r=>c.toBlob(r,f.type,.92));return b&&b.type===f.type&&b.size<f.size?b:null}catch(e){return null}
+}
+function showPend(){const el=$('#pf');if(el)el.innerHTML=pend?`<div class="chip">${ic('clip',14)} ${esc(pend.name)} <small>${hsz(pend.size)}</small> <button type="button" data-a="unattach" aria-label="첨부 취소" title="첨부 취소">${ic('x',14)}</button></div>`:''}
+async function setPend(f){
+  if(!f)return;let b=f;const ty=f.type||'application/octet-stream',n=f.name||'image.png';
+  if(/^image\/(png|jpeg|webp)$/.test(ty)){const c=await shrink(f);if(c)b=c}
+  if(b.size>MAXF)return alert('파일은 10MB 이하만 보낼 수 있습니다.');
+  pend={blob:b,name:n,type:ty,size:b.size};showPend();
+}
+function bindComposer(u){
+  const ta=$('#mi'),fl=$('#fl');showPend();
+  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,160)+'px'});
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#mf').requestSubmit()}});
+  ta.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])][0];if(f){e.preventDefault();setPend(f)}});
+  fl.onchange=()=>{setPend(fl.files[0]);fl.value=''};
+  $('#main').ondragover=e=>e.preventDefault();$('#main').ondrop=e=>{e.preventDefault();setPend(e.dataTransfer.files[0])};
+  $('#mf').onsubmit=async e=>{e.preventDefault();const t=ta.value.trim();if((!t&&!pend)||sending)return;sending=true;
+    try{const row={...target(),author_id:u.id,content:t};
+      if(pend){const path=`${V.dm?'d/'+db.dms[V.dm]:'c/'+V.cid}/${crypto.randomUUID()}${(pend.name.match(/\.[A-Za-z0-9]{1,8}$/)||[''])[0]}`;
+        if(fail(await sb.storage.from('attachments').upload(path,pend.blob,{contentType:pend.type})))return;
+        Object.assign(row,{attach_path:path,attach_name:pend.name,attach_type:pend.type,attach_size:pend.size})}
+      if(fail(await sb.from('messages').insert(row))){if(row.attach_path)sb.storage.from('attachments').remove([row.attach_path]);return}
+      pend=null;await loadMsgs();renderMain();$('#mi').focus();
+    }finally{sending=false}};
+}
+/* ===== 렌더 ===== */
+function render(){renderServers();renderSide();renderMain();renderMembers()}
+function renderServers(){
+  const hn=Object.values(db.unr).reduce((a,b)=>a+b,0)+db.friends.filter(f=>f.state==='pending'&&f.to===db.session).length;
+  $('#servers').innerHTML=`<button class="sv home ${!V.sid&&!V.dm?'on':''}" data-a="home" title="홈 · 친구 · DM" aria-label="홈, 친구, DM">${ic('chat',24)}${hn?`<span class="bdg hb">${hn}</span>`:''}</button><div class="sv-div"></div>`+
+  mySrv().map(s=>`<button class="sv ${V.sid===s.id?'on':''}" data-a="srv" data-id="${s.id}" title="${esc(s.name)}">${esc(s.name[0])}</button>`).join('')+
+  `<button class="sv add" data-a="newsrv" title="서버 만들기 / 참가">+</button>`;
+}
+function renderSide(){
+  const u=me();let h='';
+  if(V.sid){const s=db.servers[V.sid];
+    h+=`<div class="hd"><span>${esc(s.name)}</span></div><div class="list"><div class="sec">텍스트 채널 ${s.owner===u.id?'<button data-a="newch" title="채널 추가" style="color:var(--gr);font-size:18px">+</button>':''}</div>`+
+    s.channels.map(c=>`<button class="it ${V.cid===c.id?'on':''}" data-a="ch" data-id="${c.id}"># ${esc(c.name)}</button>`).join('')+`</div>`;
+  }else{
+    const inc=db.friends.filter(f=>f.state==='pending'&&f.to===u.id).length;
+    h+=`<div class="hd">홈</div><div class="list"><button class="it ${!V.dm?'on':''}" data-a="friends">${ic('users',18)} 친구${inc?`<span class="bdg">${inc}</span>`:''}</button><div class="sec">다이렉트 메시지</div>`+
+    friendsOf().map(f=>`<button class="it ${V.dm===f.id?'on':''}" data-a="dm" data-id="${f.id}">${av(f,'s')}${esc(f.nick)}${unread(f.id)}</button>`).join('')+`</div>`;
+  }
+  h+=`<div class="me"><div class="mr">${av(u)}<div class="nm"><b>${esc(u.nick)}</b> <small>#${esc(u.tag)}</small>${u.status?`<small class="st">${esc(u.status)}</small>`:''}</div><button class="gear" data-a="profile" title="프로필 설정" aria-label="프로필 설정">${ic('gear',18)}</button></div><button class="btn rd sm lo ib" data-a="logout">${ic('logout',16)} 나가기</button></div>`;
+  $('#side').innerHTML=h;
+}
+function renderMain(){
+  const u=me(),m=$('#main');
+  if(!V.sid&&!V.dm)return renderFriends(m);
+  let title='';
+  if(V.dm)title=`<span class="pn" data-prof="${V.dm}">@ ${esc(db.users[V.dm].nick)}</span>`;
+  else{const c=db.servers[V.sid].channels.find(c=>c.id===V.cid);title='# '+esc(c?.name||'')}
+  const list=db.msgs[key()]||[];
+  const pins=list.filter(x=>x.pin!=null).sort((a,b)=>a.pin-b.pin),sorted=[...pins,...list.filter(x=>x.pin==null)],canPin=!!V.dm||db.servers[V.sid].owner===u.id;
+  const an=db.ann[key()];
+  m.innerHTML=`<div class="hd"><span><button class="mb btn gh sm" data-a="toggle" aria-label="메뉴">${ic('menu',16)}</button> ${title}</span>${canPin?`<button class="btn sm ib" data-a="ann" title="공지 작성">${ic('mega',16)} 공지</button>`:''}</div>
+  ${an?`<div class="ann"><span class="aic">${ic('mega',18)}</span><div class="at">${esc(an.text)}</div></div>`:''}<div id="msgs">${list.length?sorted.map((x,i)=>{const a=db.users[x.uid]||{nick:'알 수 없음',color:'#555',name:'?'},mine=x.uid===u.id;
+    const grp=(y,z)=>!!y&&!!z&&y.uid===z.uid&&y.pin==null&&z.pin==null&&z.t-y.t<300000,cont=grp(sorted[i-1],x),last=!grp(x,sorted[i+1]);
+    const meta=`<span class="meta">${x.edited?'수정됨 ':''}${last||x.pin!=null?fmt(x.t):''}</span>`;
+    const bub=`<div class="bubs">${x.text?`<div class="bub tx">${rich(x.text)}</div>`:''}${attHtml(x)}</div>`;
+    const pl=x.pin!=null?`<span class="pl">${ic('pin',12)} 고정됨</span>`:'';
+    const head=!mine&&!cont?`<div class="mh"><b class="pn" data-prof="${x.uid}">${esc(a.nick)}</b>${pl}</div>`:(pl?`<div class="mh">${pl}</div>`:'');
+    return `<div class="m ${mine?'mine':'other'}${x.pin!=null?' pinned':''}${cont?' cont':' first'}" data-mid="${x.id}">${mine?'':cont?'<span class="gut"></span>':`<span class="pa" data-prof="${x.uid}">${av(a)}</span>`}<div class="col">${head}<div class="line">${mine?meta+bub:bub+meta}</div></div></div>${i===pins.length-1&&pins.length<sorted.length?'<div class="pdiv"></div>':''}`}).join(''):'<div class="empty">아직 메시지가 없습니다. 첫 메시지를 보내 보세요.</div>'}</div>
+  <div id="cf"><div id="pf"></div><form id="mf"><button type="button" class="btn gh ib" data-a="attach" title="파일/사진 첨부" aria-label="파일 첨부">${ic('clip',18)}</button><textarea id="mi" rows="1" placeholder="메시지 입력 (Shift+Enter 줄바꿈)" maxlength="2000"></textarea><button class="btn ib" title="전송" aria-label="전송">${ic('send',18)}</button></form><input type="file" id="fl" class="hide"></div>`;
+  const box=$('#msgs');box.scrollTop=box.scrollHeight;
+  bindComposer(u);
+}
+function renderMembers(){
+  const el=$('#members');if(!V.sid){el.innerHTML='';return}
+  const s=db.servers[V.sid];
+  el.innerHTML=`<div class="hd">멤버 — ${s.members.length}</div><div class="list">`+s.members.map(i=>{const x=db.users[i];return x?`<div class="it pn" data-prof="${i}">${av(x,'s')}<span>${esc(x.nick)}${i===s.owner?` <span class="crown" title="서버 주인">${ic('crown',13)}</span>`:''}</span></div>`:''}).join('')+'</div>';
+}
+function renderFriends(m){
+  const id=db.session,u=me();
+  const inc=db.friends.filter(f=>f.state==='pending'&&f.to===id),out=db.friends.filter(f=>f.state==='pending'&&f.from===id);
+  m.innerHTML=`<div class="hd">친구</div><div class="pad">
+  <form id="ff" style="display:flex;gap:8px;margin-bottom:6px"><input id="fi" placeholder="사용자 아이디로 친구 추가 (예: 철수 또는 철수#1234)"><button class="btn ib" title="친구 요청 보내기" aria-label="친구 요청 보내기">${ic('userplus',20)}</button></form><div class="err" id="fe"></div>
+  <div class="sec">받은 요청 — ${inc.length}</div>${inc.map(f=>{const x=db.users[f.from]||{nick:'?',tag:'',color:'#555'};return `<div class="row"><span class="pa" data-prof="${f.from}">${av(x)}</span><div class="grow pn" data-prof="${f.from}"><b>${esc(x.nick)}</b><br><small>#${esc(x.tag)}</small></div><button class="btn gr sm sq ib" data-a="acc" data-id="${f.id}" title="수락" aria-label="수락">${ic('check',18)}</button><button class="btn gh sm sq ib dg" data-a="rej" data-id="${f.id}" title="거절" aria-label="거절">${ic('x',18)}</button></div>`}).join('')||'<div class="empty">받은 요청이 없습니다.</div>'}
+  ${out.length?`<div class="sec">보낸 요청 — ${out.length}</div>`+out.map(f=>{const x=db.users[f.to]||{nick:'?',color:'#555'};return `<div class="row"><span class="pa" data-prof="${f.to}">${av(x)}</span><div class="grow pn" data-prof="${f.to}"><b>${esc(x.nick)}</b></div><button class="btn gh sm sq ib dg" data-a="rej" data-id="${f.id}" title="요청 취소" aria-label="요청 취소">${ic('x',18)}</button></div>`}).join(''):''}
+  <div class="sec">내 친구 — ${friendsOf().length}</div>${friendsOf().map(x=>`<div class="row"><span class="pa" data-prof="${x.id}">${av(x)}</span><div class="grow pn" data-prof="${x.id}"><b>${esc(x.nick)}</b><br><small>${esc(x.status||'#'+x.tag)}</small></div><button class="btn sm sq ib" data-a="dm" data-id="${x.id}" title="메시지 보내기" aria-label="메시지 보내기">${ic('chat',16)}</button><button class="btn gh sm sq ib ${(u.muted||{})[x.id]?'':'on'}" data-a="bell" data-id="${x.id}" title="${(u.muted||{})[x.id]?'알림 꺼짐 (눌러서 켜기)':'알림 켜짐 (눌러서 끄기)'}" aria-label="친구 알림 켜기/끄기">${ic((u.muted||{})[x.id]?'bellOff':'bell',16)}</button><button class="btn gh sm sq ib dg" data-a="unf" data-id="${x.id}" title="친구 삭제" aria-label="친구 삭제">${ic('trash',16)}</button></div>`).join('')||'<div class="empty">아직 친구가 없습니다. 아이디로 친구 요청을 보내 보세요.</div>'}</div>`;
+  $('#ff').onsubmit=async e=>{e.preventDefault();const q=$('#fi').value.trim();if(!q)return;const err=s=>$('#fe').textContent=s;
+    const [n,t]=q.split('#');
+    let r=sb.from('profiles').select('id,username,tag,is_guest').ilike('username',n.replace(/[\\%_]/g,'\\$&')).eq('is_guest',false);if(t)r=r.eq('tag',t);
+    const {data,error}=await r.limit(1);if(error)return err(error.message);
+    const x=data[0];if(!x)return err('해당 아이디의 사용자를 찾을 수 없습니다.');if(x.id===id)return err('자기 자신에게는 요청할 수 없습니다.');
+    const ins=await sb.from('friendships').insert({requester_id:id,addressee_id:x.id});
+    if(ins.error)return err(ins.error.code==='23505'?'이미 친구이거나 요청이 진행 중입니다.':ins.error.message);
+    await refresh()};
+}
+/* ===== 모달 / 컨텍스트 메뉴 ===== */
+function modal(title,fields,okText,onOk,danger,extra){
+  const ov=$('#ov');ov.classList.remove('hide');
+  ov.innerHTML=`<div class="card"><h2 style="margin:0">${title}</h2><form class="f">${fields.map(f=>f.text?`<small>${f.text}</small>`:`<label><small>${f.label}</small>${f.ta?`<textarea name="${f.n}" rows="4" maxlength="300" ${f.p?`placeholder="${f.p}"`:''}>${esc(f.v||'')}</textarea>`:`<input name="${f.n}" value="${esc(f.v||'')}" maxlength="${f.max||40}" ${f.p?`placeholder="${f.p}"`:''}>`}</label>`).join('')}
+  <div class="err"></div><div style="display:flex;gap:8px;justify-content:flex-end">${extra?`<button type="button" class="btn rd" data-e>${extra.t}</button>`:''}<button type="button" class="btn gh" data-x>취소</button><button class="btn ${danger?'rd':''}">${okText}</button></div></form></div>`;
+  const form=ov.querySelector('form');const first=form.querySelector('input,textarea');first&&first.focus();
+  ov.querySelector('[data-x]').onclick=closeModal;
+  if(extra)ov.querySelector('[data-e]').onclick=()=>{closeModal();extra.f()};
+  form.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(form));const r=await onOk(d);if(r)ov.querySelector('.err').textContent=r;else closeModal()};
+}
+const closeModal=()=>{$('#ov').classList.add('hide');$('#ov').innerHTML=''};
+function showProfile(id){
+  const x=db.users[id];if(!x)return;
+  const self=id===db.session,fr=db.friends.some(f=>f.state==='ok'&&(f.from===id||f.to===id)),ov=$('#ov');
+  ov.classList.remove('hide');
+  ov.innerHTML=`<div class="card pcard"><div class="pbanner" style="background:linear-gradient(135deg,${esc(x.color)},var(--pu))"></div><div class="pav">${av(x)}</div>
+  <div class="pbody"><h2>${esc(x.nick)}</h2><small>${esc(x.name)}#${esc(x.tag)}${x.guest?' · 게스트':''}</small>
+  <div class="psec">상태 메시지</div><div class="pst">${x.status?esc(x.status):'<small>상태 메시지가 없습니다.</small>'}</div>
+  <div class="prow">${self?`<button class="btn ib" data-a="profile">${ic('gear',16)} 프로필 설정</button>`:fr?`<button class="btn ib" data-a="dm" data-id="${id}">${ic('chat',16)} 메시지 보내기</button>`:''}<button class="btn gh" data-x>닫기</button></div></div></div>`;
+  ov.querySelector('[data-x]').onclick=closeModal;
+}
+$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeModal()});
+function ctx(x,y,items){
+  const c=$('#ctx');c.innerHTML=items.map((i,k)=>`<button class="${i.d?'d':''}" data-k="${k}">${i.t}</button>`).join('');
+  c.classList.remove('hide');c.style.left=Math.min(x,innerWidth-180)+'px';c.style.top=Math.min(y,innerHeight-items.length*38-20)+'px';
+  c.onclick=e=>{const k=e.target.dataset.k;if(k!=null){c.classList.add('hide');items[k].f()}};
+}
+document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))$('#ctx').classList.add('hide')});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#ctx').classList.add('hide')}});
+/* ===== 서버 / 채널 ===== */
+const openSrv=id=>go({sid:id,cid:db.servers[id].channels[0]?.id||null,dm:null});
+const home=()=>{V={sid:null,cid:null,dm:null}};
+function srvSettings(s){
+  if(s.owner!==db.session)return alert('서버 설정은 서버 주인만 변경할 수 있습니다.');
+  modal('서버 설정',[{n:'name',label:'서버 이름',v:s.name}],'저장',async d=>{const n=d.name.trim();if(!n)return'이름을 입력하세요.';
+    const r=await sb.from('servers').update({name:n}).eq('id',s.id);if(r.error)return r.error.message;await refresh()});
+}
+const showCode=s=>modal('초대 코드',[{text:'친구에게 아래 코드를 알려 주세요.'},{n:'c',label:'코드',v:s.code}],'닫기',()=>{});
+function leaveSrv(s){
+  if(s.owner===db.session)return alert('서버 주인은 나갈 수 없습니다. 서버를 삭제하세요.');
+  modal('서버 나가기',[{text:`${esc(s.name)} 서버에서 나갈까요?`}],'나가기',async()=>{
+    const r=await sb.from('server_members').delete().eq('server_id',s.id).eq('user_id',db.session);if(r.error)return r.error.message;home();await refresh()},true);
+}
+function delSrv(s){
+  if(s.owner!==db.session)return alert('서버 삭제는 서버 주인만 할 수 있습니다.');
+  modal('서버 삭제',[{text:`${esc(s.name)} 서버와 모든 채널의 메시지가 삭제됩니다.`}],'삭제',async()=>{
+    const r=await sb.from('servers').delete().eq('id',s.id);if(r.error)return r.error.message;home();await refresh()},true);
+}
+function chMenu(s,c,x,y){
+  if(s.owner!==db.session)return;
+  ctx(x,y,[{t:'채널 이름 변경',f:()=>modal('채널 이름 변경',[{n:'n',label:'채널 이름',v:c.name}],'저장',async d=>{const n=d.n.trim();if(!n)return'이름을 입력하세요.';
+      const r=await sb.from('channels').update({name:n}).eq('id',c.id);if(r.error)return r.error.message;await refresh()})},
+  {t:'채널 삭제',d:1,f:()=>{if(s.channels.length<2)return alert('채널은 최소 1개가 필요합니다.');
+      modal('채널 삭제',[{text:`# ${esc(c.name)} 채널의 메시지가 삭제됩니다.`}],'삭제',async()=>{const r=await sb.from('channels').delete().eq('id',c.id);if(r.error)return r.error.message;await refresh()},true)}}]);
+}
+async function annUpdate(text){
+  const v={announcement:text,announcement_by:text?db.session:null,announcement_at:text?new Date().toISOString():null};
+  const r=V.dm?await sb.from('dm_threads').update(v).eq('id',db.dms[V.dm]):await sb.from('channels').update(v).eq('id',V.cid);
+  if(fail(r))return;await refresh();
+}
+/* ===== 사진 확대 보기 (앱 안에서) ===== */
+function openLightbox(path,name){
+  const u=urls[path];if(!u)return;closeLightbox();
+  const d=document.createElement('div');d.id='lb';
+  d.innerHTML=`<img src="${esc(u.url)}" alt="${esc(name)}"><div class="lbbar"><span class="lbn">${esc(name)}</span><button class="lbb" data-lb="dl" title="다운로드" aria-label="다운로드">${ic('download',20)}</button><button class="lbb" data-lb="x" title="닫기 (Esc)" aria-label="닫기">${ic('x',20)}</button></div>`;
+  d.onclick=e=>{const k=e.target.closest('[data-lb]')?.dataset.lb;if(k==='dl')dlFile(path,name);else if(k==='x'||e.target===d)closeLightbox()};
+  document.body.appendChild(d);
+}
+const closeLightbox=()=>{const d=$('#lb');if(d)d.remove()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox()});
+/* ===== 프로필 설정: 색상판 / RGB / 코드 + 사진 업로드 ===== */
+const hsv2rgb=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return[f(5),f(3),f(1)].map(x=>Math.round(x*255))};
+const rgb2hsv=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d+6)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60}return[h,mx?d/mx:0,mx]};
+const toHex=(r,g,b)=>'#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function cropAvatar(f){ /* 가운데를 정사각형으로 잘라 256px로 줄임 (용량 절약) */
+  try{const bm=await createImageBitmap(f),side=Math.min(bm.width,bm.height),c=document.createElement('canvas');c.width=c.height=256;
+    c.getContext('2d').drawImage(bm,(bm.width-side)/2,(bm.height-side)/2,side,side,0,0,256,256);
+    return await new Promise(r=>c.toBlob(r,'image/webp',.92))}catch(e){return null}
+}
+function openProfileEdit(){
+  const u=me(),ov=$('#ov'),ST={blob:null,remove:false,url:null};
+  let [h,s,v]=rgb2hsv(...[1,3,5].map(i=>parseInt(u.color.substr(i,2),16))),cur=u.color.toLowerCase();
+  ov.classList.remove('hide');
+  ov.innerHTML=`<div class="card pedit"><h2 style="margin:0">프로필 설정</h2><form class="f">
+  <div class="pe-top"><div class="pe-av" id="pePrev"></div><div class="pe-btns"><button type="button" class="btn gh sm ib" id="peUp">${ic('image',16)} 사진 변경</button><button type="button" class="btn gh sm ib dg" id="peDel">${ic('trash',16)} 사진 삭제</button><input type="file" id="peFile" accept="image/*" class="hide"></div></div>
+  <label><small>닉네임</small><input name="nick" value="${esc(u.nick)}" maxlength="40"></label>
+  <label><small>상태 메시지 (25자 이내)</small><input name="status" value="${esc(u.status)}" maxlength="25"></label>
+  <div><small>프로필 색</small><div class="cp"><div class="cp-sv" id="cpSV"><div class="cp-th" id="cpTh"></div></div>
+  <input type="range" id="cpH" class="cp-hue" min="0" max="360" step="1" aria-label="색상">
+  <div class="cp-rgb"><label>R<input id="cpR" type="number" min="0" max="255"></label><label>G<input id="cpG" type="number" min="0" max="255"></label><label>B<input id="cpB" type="number" min="0" max="255"></label><label>색 코드<input id="cpX" maxlength="7" spellcheck="false"></label></div></div></div>
+  <div class="err"></div><div class="pe-act"><button type="button" class="btn gh" data-x>취소</button><button class="btn">저장하기</button></div></form></div>`;
+  const $$=id=>ov.querySelector('#'+id),form=ov.querySelector('form'),err=m=>ov.querySelector('.err').textContent=m||'';
+  const prev=()=>{$$('pePrev').innerHTML=av({nick:form.elements.nick.value.trim()||u.nick,color:cur,avatar:ST.remove?null:(ST.url||u.avatar)})};
+  const paint=src=>{const [r,g,b]=hsv2rgb(h,s,v);cur=toHex(r,g,b);
+    $$('cpSV').style.backgroundColor=`hsl(${h},100%,50%)`;const th=$$('cpTh');th.style.left=s*100+'%';th.style.top=(1-v)*100+'%';th.style.background=cur;
+    $$('cpH').value=h;if(src!=='rgb'){$$('cpR').value=r;$$('cpG').value=g;$$('cpB').value=b}if(src!=='hex')$$('cpX').value=cur.toUpperCase();prev()};
+  const setRgb=(c,src)=>{const [nh,ns,nv]=rgb2hsv(...c);if(ns>0&&nv>0)h=nh;s=ns;v=nv;paint(src)};
+  const sv=$$('cpSV'),move=e=>{const r=sv.getBoundingClientRect();s=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));v=1-Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));paint()};
+  sv.onpointerdown=e=>{sv.setPointerCapture(e.pointerId);move(e)};sv.onpointermove=e=>{if(e.buttons)move(e)};
+  $$('cpH').oninput=e=>{h=+e.target.value;paint()};
+  ['cpR','cpG','cpB'].forEach(id=>$$(id).oninput=()=>setRgb(['cpR','cpG','cpB'].map(k=>Math.min(255,Math.max(0,parseInt($$(k).value)||0))),'rgb'));
+  $$('cpX').oninput=e=>{let x=e.target.value.trim().replace('#','');if(/^[0-9a-f]{3}$/i.test(x))x=x.replace(/./g,'$&$&');if(/^[0-9a-f]{6}$/i.test(x))setRgb([0,2,4].map(i=>parseInt(x.substr(i,2),16)),'hex')};
+  $$('cpX').onblur=()=>{$$('cpX').value=cur.toUpperCase()};
+  form.elements.nick.oninput=prev;
+  $$('peUp').onclick=()=>$$('peFile').click();
+  $$('peFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=await cropAvatar(f);if(!b)return err('이미지를 읽을 수 없습니다.');err('');
+    if(ST.url)URL.revokeObjectURL(ST.url);ST.blob=b;ST.remove=false;ST.url=URL.createObjectURL(b);prev()};
+  $$('peDel').onclick=()=>{ST.blob=null;ST.url=null;ST.remove=true;prev()};
+  ov.querySelector('[data-x]').onclick=closeModal;
+  form.onsubmit=async e=>{e.preventDefault();const nick=form.elements.nick.value.trim(),status=form.elements.status.value.trim();
+    if(!nick)return err('닉네임을 입력하세요.');if([...status].length>25)return err('상태 메시지는 25자 이하로 입력하세요.');
+    const btn=form.querySelector('.pe-act .btn:last-child');btn.disabled=true;
+    try{let avatar_url=u.avatar||null;
+      if(ST.blob){const path=`${u.id}/${Date.now()}.${ST.blob.type==='image/webp'?'webp':'png'}`;
+        const up=await sb.storage.from('avatars').upload(path,ST.blob,{contentType:ST.blob.type,cacheControl:'31536000'});
+        if(up.error)return err(/bucket/i.test(up.error.message)?'프로필 사진 저장소가 아직 없습니다. drchat_avatars.sql을 먼저 실행하세요.':up.error.message);
+        avatar_url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}
+      else if(ST.remove)avatar_url=null;
+      const r=await sb.from('profiles').update({nick,status,color:cur,avatar_url}).eq('id',u.id);if(r.error)return err(r.error.message);
+      if((ST.blob||ST.remove)&&u.avatar&&u.avatar.includes('/avatars/'))sb.storage.from('avatars').remove([u.avatar.split('/avatars/')[1]]);
+      closeModal();await refresh();
+    }finally{btn.disabled=false}};
+  paint();
+}
+/* ===== 친구 동작 (클릭 / 우클릭 메뉴 공용) ===== */
+async function openDm(id){closeModal();const r=await sb.rpc('get_or_create_dm',{p_friend:id});if(fail(r))return;db.dms[id]=r.data;delete db.unr[id];await go({sid:null,cid:null,dm:id})}
+async function toggleBell(id){const u=me(),mute=!(u.muted||{})[id];if(fail(await sb.from('friend_settings').upsert({user_id:u.id,friend_id:id,notify:!mute})))return;await refresh()}
+function askUnfriend(id){const x=db.users[id];modal('친구 삭제',[{text:`${esc(x.nick)}님을 친구에서 삭제할까요? DM 목록에서도 사라집니다.`}],'삭제',async()=>{
+  const f=db.friends.find(f=>f.state==='ok'&&(f.from===id||f.to===id));if(f){const r=await sb.from('friendships').delete().eq('id',f.id);if(r.error)return r.error.message}
+  if(V.dm===id)home();await refresh()},true)}
+function friendMenu(id){const muted=(me().muted||{})[id];return[
+  {t:ic('chat',16)+' 채팅하기',f:()=>openDm(id)},
+  {t:ic('users',16)+' 프로필 보기',f:()=>showProfile(id)},
+  {t:ic(muted?'bell':'bellOff',16)+(muted?' 알림 켜기':' 알림 끄기'),f:()=>toggleBell(id)},
+  {t:ic('trash',16)+' 친구 삭제',d:1,f:()=>askUnfriend(id)}]}
+/* ===== 메시지 우클릭: 고정 / 순서 / 수정 / 삭제 ===== */
+async function togglePin(m,list){const v=m.pin==null?Math.max(-1,...list.map(x=>x.pin??-1))+1:null;if(fail(await sb.from('messages').update({pin_order:v}).eq('id',m.id)))return;await refresh()}
+async function movePin(m,list,d){const ps=list.filter(x=>x.pin!=null).sort((x,y)=>x.pin-y.pin),o=ps[ps.indexOf(m)+d];if(!o)return;
+  if(fail(await sb.from('messages').update({pin_order:o.pin}).eq('id',m.id)))return;if(fail(await sb.from('messages').update({pin_order:m.pin}).eq('id',o.id)))return;await refresh()}
+const editMsg=m=>modal('메시지 수정',[{n:'t',label:'내용',v:m.text}],'저장',async d=>{const t=d.t.trim();if(!t)return'내용을 입력하세요.';
+  const r=await sb.from('messages').update({content:t}).eq('id',m.id);if(r.error)return r.error.message;await refresh()});
+const delMsg=m=>modal('메시지 삭제',[{text:'이 메시지를 삭제할까요?'}],'삭제',async()=>{const r=await sb.from('messages').delete().eq('id',m.id);if(r.error)return r.error.message;if(m.att)sb.storage.from('attachments').remove([m.att.path]);await refresh()},true);
+document.addEventListener('contextmenu',e=>{
+  const fb=e.target.closest('.it[data-a="dm"]'),fr=e.target.closest('.row'),fid=fb?fb.dataset.id:fr?fr.querySelector('[data-a="dm"]')?.dataset.id:null;
+  if(fid&&db.users[fid]){e.preventDefault();return ctx(e.clientX,e.clientY,friendMenu(fid))}
+  const mm=e.target.closest('.m[data-mid]');
+  if(mm){const u=me(),list=db.msgs[key()]||[],m=list.find(x=>x.id===mm.dataset.mid);
+    if(m){const canPin=!!V.dm||db.servers[V.sid].owner===u.id,items=[],ps=list.filter(x=>x.pin!=null).sort((x,y)=>x.pin-y.pin),i=ps.indexOf(m);
+      if(m.att)items.push({t:ic('download',16)+' 다운로드',f:()=>dlFile(m.att.path,m.att.name)});
+      if(canPin){items.push({t:ic('pin',16)+(m.pin!=null?' 고정 해제':' 고정'),f:()=>togglePin(m,list)});
+        if(m.pin!=null){if(i>0)items.push({t:ic('up',16)+' 고정 순서 올리기',f:()=>movePin(m,list,-1)});if(i<ps.length-1)items.push({t:ic('down',16)+' 고정 순서 내리기',f:()=>movePin(m,list,1)})}}
+      if(m.uid===u.id)items.push({t:ic('edit',16)+' 수정',f:()=>editMsg(m)},{t:ic('trash',16)+' 삭제',d:1,f:()=>delMsg(m)});
+      if(items.length){e.preventDefault();return ctx(e.clientX,e.clientY,items)}}}
+  const sv=e.target.closest('[data-a="srv"]');
+  if(sv){e.preventDefault();const s=db.servers[sv.dataset.id];
+    return ctx(e.clientX,e.clientY,[{t:'서버 열기',f:()=>openSrv(s.id)},{t:'서버 설정',f:()=>srvSettings(s)},{t:'초대 코드 확인',f:()=>showCode(s)},{t:'서버 나가기',f:()=>leaveSrv(s)},{t:'서버 삭제',d:1,f:()=>delSrv(s)}])}
+  const ch=e.target.closest('[data-a="ch"]');
+  if(ch){e.preventDefault();const s=db.servers[V.sid];chMenu(s,s.channels.find(c=>c.id===ch.dataset.id),e.clientX,e.clientY)}
+});
+/* ===== 클릭 이벤트 ===== */
+document.addEventListener('click',async e=>{
+  const pr=e.target.closest('[data-prof]');if(pr&&!e.target.closest('button[data-a]')){showProfile(pr.dataset.prof);return}
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,u=me();
+  if(a==='home'||a==='friends'){home();render()}
+  else if(a==='srv')await openSrv(id);
+  else if(a==='ch'){$('#app').classList.remove('show');await go({...V,cid:id})}
+  else if(a==='dm')await openDm(id);
+  else if(a==='toggle')$('#app').classList.toggle('show');
+  else if(a==='zoom')openLightbox(b.dataset.path,b.dataset.name);
+  else if(a==='attach')$('#fl').click();
+  else if(a==='unattach'){pend=null;showPend()}
+  else if(a==='dl')await dlFile(b.dataset.path,b.dataset.name);
+  else if(a==='logout')await logout();
+  else if(a==='acc'){if(fail(await sb.from('friendships').update({status:'accepted'}).eq('id',id)))return;await refresh()}
+  else if(a==='rej'){if(fail(await sb.from('friendships').delete().eq('id',id)))return;await refresh()}
+  else if(a==='unf')askUnfriend(id);
+  else if(a==='bell')await toggleBell(id);
+  else if(a==='newsrv')modal('서버 추가',[{n:'name',label:'새 서버 이름',p:'예: 우리 모임'},{text:'또는 초대 코드로 참가'},{n:'code',label:'초대 코드',p:'ABC123'}],'확인',async d=>{
+    const code=d.code.trim(),name=d.name.trim();if(!code&&!name)return'서버 이름 또는 초대 코드를 입력하세요.';
+    const r=code?await sb.rpc('join_server',{p_code:code}):await sb.rpc('create_server',{p_name:name});
+    if(r.error)return r.error.message;await loadAll();await openSrv(r.data)});
+  else if(a==='newch')modal('채널 추가',[{n:'n',label:'채널 이름',p:'예: 자유'}],'추가',async d=>{const n=d.n.trim();if(!n)return'이름을 입력하세요.';
+    const s=db.servers[V.sid],pos=Math.max(-1,...s.channels.map(c=>c.position??0))+1;
+    const r=await sb.from('channels').insert({server_id:s.id,name:n,position:pos}).select('id').single();if(r.error)return r.error.message;V.cid=r.data.id;await refresh()});
+  else if(a==='profile')openProfileEdit();
+  else if(a==='ann'){const cur=db.ann[key()];
+    modal(ic('mega',20)+' 공지',[{text:cur?'현재 공지가 고정되어 있습니다. 새 내용을 저장하면 교체됩니다.':'공지는 채널에 1개만 고정됩니다.'},{n:'t',label:'공지 내용',v:cur?cur.text:'',ta:1,p:'공지를 입력하세요'}],'저장하고 고정',async d=>{
+      if(!d.t.trim())return'공지 내용을 입력하세요.';await annUpdate(d.t.trim())},false,cur?{t:'공지 내리기',f:()=>annUpdate(null)}:null)}
+});
+/* 다른 탭이 로그인 계정을 바꾸면(저장소 공유 시) 현재 화면과 어긋나므로 새로고침 */
+sb.auth.onAuthStateChange((ev,s)=>{if(db.session&&s&&s.user&&s.user.id!==db.session){alert('다른 탭에서 다른 계정으로 로그인되어 화면을 새로고침합니다.');location.reload()}});
+/* ===== 브라우저 기본 우클릭 메뉴 막기 (글 입력칸은 붙여넣기 메뉴를 위해 허용) ===== */
+document.addEventListener('contextmenu',e=>{$('#ctx').classList.add('hide');if(!e.target.closest('input,textarea'))e.preventDefault()},true);
+/* ===== 서버 아이콘 길게 눌러 순서 바꾸기 ===== */
+let dg=null,lp=null,noClick=0;
+const srvBtns=()=>[...document.querySelectorAll('#servers .sv[data-a="srv"]')];
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('#servers .sv[data-a="srv"]');if(!b||e.button!==0)return;
+  lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{
+    const r=b.getBoundingClientRect();dg={b,grab:e.clientY-r.top,h:r.height};lp=null;
+    b.classList.add('drag');document.body.classList.add('dragging')},350)};
+});
+document.addEventListener('pointermove',e=>{
+  if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}
+  if(!dg)return;e.preventDefault();
+  const b=dg.b,box=$('#servers').getBoundingClientRect();
+  if(e.clientY<box.top+30)$('#servers').scrollTop-=8;else if(e.clientY>box.bottom-30)$('#servers').scrollTop+=8;
+  const place=()=>{b.style.transform='none';const nat=b.getBoundingClientRect().top;b.style.transform=`translateY(${e.clientY-dg.grab-nat}px)`;return nat};
+  place();
+  const cy=e.clientY-dg.grab+dg.h/2,list=srvBtns(),i=list.indexOf(b),mid=el=>{const r=el.getBoundingClientRect();return r.top+r.height/2};
+  if(i>0&&cy<mid(list[i-1])){list[i-1].before(b);place()}
+  else if(i<list.length-1&&cy>mid(list[i+1])){list[i+1].after(b);place()}
+},{passive:false});
+function endDrag(){
+  if(lp){clearTimeout(lp.t);lp=null}
+  if(!dg)return;
+  const b=dg.b;b.classList.remove('drag');b.style.transform='';document.body.classList.remove('dragging');
+  try{localStorage.setItem(ordKey(),JSON.stringify(srvBtns().map(x=>x.dataset.id)))}catch(e){}
+  dg=null;noClick=Date.now();
+}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('touchmove',e=>{if(dg)e.preventDefault()},{passive:false});
+document.addEventListener('click',e=>{if(Date.now()-noClick<350){e.stopPropagation();e.preventDefault()}},true);
+/* ===== 시작: 저장된 로그인 복원 ===== */
+(async()=>{const {data}=await sb.auth.getSession();if(data.session){try{await enter(data.session.user)}catch(e){console.error(e)}}})();
+</script>
+</body>
+</html>
